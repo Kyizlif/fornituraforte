@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Fornitura Forte</title>
+    <link rel="icon" href="https://i.postimg.cc/ZRwcNsK7/logo.png" type="image/png">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@600;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* --- 1. VARIABLE & RESET --- */
+        :root {
+            /* Palette Dasar */
+            --primary: #546E7A; 
+            --primary-hover: #37474F;
+            
+            /* Warna Dasar Light Mode (Default) */
+            --bg-body: #FFFFFF;
+            --bg-light: #ECEFF1;
+            --bg-card: #FFFFFF;
+            --bg-navbar-scrolled: #FFFFFF;
+            --text-main: #37474F;
+            --text-muted: #607D8B;
+            --text-inverse: #FFFFFF;
+            --shadow-color: rgba(0,0,0,0.1);
+            --border-color: #ECEFF1;
+
+            /* Font Variables */
+            --font-heading: 'Montserrat', sans-serif;
+            --font-body: 'Lato', sans-serif;
+            --font-product: 'Montserrat', sans-serif;
+        }
+
+        /* Dark Mode Palette */
+        [data-theme="dark"] {
+            --bg-body: #121212;
+            --bg-light: #1E272C; 
+            --bg-card: #263238;
+            --bg-navbar-scrolled: #1E272C;
+            --text-main: #ECEFF1;
+            --text-muted: #B0BEC5;
+            --text-inverse: #FFFFFF; 
+            --shadow-color: rgba(0,0,0,0.5);
+            --border-color: #37474F;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; background: var(--bg-body); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+        html { scrollbar-width: thin; scrollbar-color: var(--primary) var(--bg-body); }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-body);
+            line-height: 1.6;
+            color: var(--text-main);
+            background-color: var(--bg-body);
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; position: relative; }
+
+        /* --- 2. NAVBAR --- */
+        .navbar {
+            background: transparent; 
+            box-shadow: none;
+            position: fixed; 
+            top: 0; 
+            left: 0;
+            width: 100%;
+            z-index: 1000; 
+            padding: 0.5rem 0; 
+            transition: background 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .navbar.scrolled {
+            background: var(--bg-navbar-scrolled); 
+            box-shadow: 0 5px 20px var(--shadow-color);
+        }
+
+        .navbar .container { display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; text-decoration: none; cursor: pointer; }
+
+        .nav-logo-img {
+            display: block;      
+            max-height: 55px;    
+            width: auto;
+            filter: brightness(0) invert(1); /* Default putih di transparan */
+            transition: filter 0.4s ease;
+        }
+
+        .navbar.scrolled .nav-logo-img {
+            filter: none; 
+        }
+        /* Fix logo untuk light mode saat scrolled agar jadi hitam */
+        html:not([data-theme="dark"]) .navbar.scrolled .nav-logo-img {
+            filter: brightness(0);
+        }
+
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        
+        .nav-links a {
+            color: var(--text-inverse); 
+            font-weight: 600; 
+            font-family: var(--font-heading);
+            font-size: 0.9rem; 
+            text-transform: uppercase;
+            letter-spacing: 1px; 
+            transition: color 0.3s;
+            position: relative;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .navbar.scrolled .nav-links a {
+            color: var(--text-main);
+            text-shadow: none;
+        }
+
+        .nav-links a:hover, .nav-links a.active { color: var(--primary) !important; }
+        .nav-links a.active::after {
+            content: ''; position: absolute; width: 100%; height: 2px;
+            bottom: -5px; left: 0; background-color: var(--primary);
+        }
+
+        /* SWITCHER BUTTONS STYLES */
+        .nav-tools {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-left: 20px;
+        }
+        
+        .switch-btn {
+            background: transparent;
+            border: 1px solid var(--text-inverse);
+            color: var(--text-inverse);
+            padding: 5px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-family: var(--font-heading);
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .switch-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .navbar.scrolled .switch-btn {
+            border-color: var(--text-main);
+            color: var(--text-main);
+        }
+        .navbar.scrolled .switch-btn:hover {
+            color: white;
+        }
+
+        /* --- 3. HERO CAROUSEL --- */
+        .hero-carousel { position: relative; height: 100vh; width: 100%; overflow: hidden; }
+        .carousel-track { display: flex; height: 100%; width: 100%; }
+        .carousel-slide {
+            min-width: 100%; height: 100%;
+            background-size: cover; background-position: center;
+            display: flex; align-items: center; justify-content: center;
+            text-align: center; color: var(--text-inverse); position: relative;
+        }
+        .carousel-slide::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(38, 50, 56, 0.6); 
+            z-index: 1; 
+        }
+        .hero-content {
+            position: relative; z-index: 2; padding: 0 20px;
+            opacity: 0; transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease; 
+            margin-top: 60px; 
+        }
+        .hero-content.active { opacity: 1; transform: translateY(0); }
+        .hero-carousel h2 {
+            font-family: var(--font-heading); font-size: 3.5rem; margin-bottom: 1rem; 
+            line-height: 1.2; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-weight: 700;
+        }
+        .hero-carousel p { font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.9; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+        
+        .carousel-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(255,255,255,0.2); color: white; border: 2px solid white;
+            width: 50px; height: 50px; border-radius: 50%; cursor: pointer; z-index: 10;
+            font-size: 1.2rem; display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s;
+        }
+        .carousel-btn:hover { background: var(--primary); border-color: var(--primary); }
+        .prev-btn { left: 20px; }
+        .next-btn { right: 20px; }
+        
+        .btn-primary {
+            background: var(--primary); color: var(--text-inverse); padding: 1rem 2.5rem; border-radius: 50px;
+            font-weight: bold; transition: background 0.3s, transform 0.2s; display: inline-block;
+            cursor: pointer; border: none; font-size: 1rem; text-decoration: none;
+            box-shadow: 0 4px 15px rgba(84, 110, 122, 0.4);
+        }
+        .btn-primary:hover { background: var(--primary-hover); transform: scale(1.05); }
+
+        /* --- 4. SECTIONS --- */
+        .section-padding { padding: 5rem 0; }
+        .bg-light { background-color: var(--bg-light); }
+        .section-header { text-align: center; margin-bottom: 3.5rem; }
+        .section-header h3 { font-family: var(--font-heading); font-weight: 700; font-size: 2.5rem; color: var(--text-main); margin-bottom: 0.5rem; }
+        .section-header p { color: var(--text-muted); }
+
+        /* About & Product Styles */
+        .about-content { display: flex; justify-content: center; text-align: center; }
+        .about-text { max-width: 800px; }
+        .features-list { margin-top: 2rem; display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+        .features-list li { 
+            font-weight: bold; 
+            background: var(--bg-card); 
+            padding: 10px 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 5px var(--shadow-color); 
+            color: var(--text-main); 
+        }
+        .features-list i { color: var(--primary); margin-right: 8px; }
+        
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2rem; margin-bottom: 3rem; }
+        .product-card { 
+            background: var(--bg-card); 
+            border-radius: 10px; 
+            overflow: hidden; 
+            box-shadow: 0 10px 20px var(--shadow-color); 
+            transition: transform 0.3s; 
+            border: 1px solid var(--border-color); 
+            display: flex; flex-direction: column; 
+        }
+        .product-card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(84, 110, 122, 0.2); }
+        .product-img { height: 200px; background-size: cover; background-position: center; }
+        .product-info { padding: 1.2rem; text-align: center; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        
+        .product-info h4 { 
+            margin-bottom: 0.5rem; 
+            font-size: 1.2rem; 
+            font-family: var(--font-product); 
+            font-weight: 700; 
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+        }
+        
+        .product-desc { 
+            color: var(--text-muted);
+            font-size: 0.9rem; 
+            margin-bottom: 1rem; 
+            font-weight: normal;
+            line-height: 1.4;
+        }
+        
+        /* Hidden products are hidden by default, shown via JS */
+        .hidden-product { display: none; } 
+        
+        .see-more-container { text-align: center; margin-top: 20px; }
+        .btn-wa { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #25D366; color: white; padding: 0.6rem 1.2rem; border-radius: 50px; font-size: 0.9rem; font-weight: bold; transition: background 0.3s; text-decoration: none; }
+        .btn-wa:hover { background: #128C7E; }
+
+        /* Gallery Styles */
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; padding: 10px; }
+        .gallery-item { position: relative; height: 250px; overflow: hidden; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 6px var(--shadow-color); }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .gallery-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(38, 50, 56, 0.9)); padding: 20px; color: white; opacity: 0; transform: translateY(20px); transition: all 0.3s ease; }
+        .gallery-item:hover img { transform: scale(1.1); }
+        .gallery-item:hover .gallery-overlay { opacity: 1; transform: translateY(0); }
+        .gallery-overlay h5 { font-family: var(--font-heading); font-size: 1.1rem; margin-bottom: 5px; }
+        .gallery-overlay p { font-size: 0.85rem; color: #CFD8DC; }
+
+        /* --- 5. FOOTER --- */
+        .footer { 
+            background: #263238; 
+            color: #B0BEC5; 
+            padding: 5rem 0 2rem; 
+        }
+
+        .footer-logo-container {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 0 20px;
+        }
+
+        .footer-logo-img {
+            max-width: 100%;
+            width: 300px; 
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: 8px;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+        }
+
+        .footer-content { 
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 3rem;
+        }
+
+        .footer-col { flex: 1; min-width: 200px; }
+        .footer h3 { margin-bottom: 1.2rem; font-family: var(--font-heading); color: #FFFFFF; font-size: 1.3rem; letter-spacing: 1px; }
+        .social-links a { color: #FFFFFF; margin-right: 15px; font-size: 1.4rem; transition: color 0.3s; }
+        .social-links a:hover { color: var(--primary); }
+        .footer-bottom { text-align: center; padding-top: 1.5rem; font-size: 0.8rem; opacity: 0.6; }
+
+        @media (max-width: 768px) {
+            .hero-carousel h2 { font-size: 2.2rem; }
+            .nav-links { display: none; }
+            .navbar .container { flex-wrap: wrap; justify-content: space-between; }
+            .nav-tools { margin-left: auto; } 
+            .product-grid { grid-template-columns: 1fr; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .carousel-btn { width: 40px; height: 40px; font-size: 1rem; }
+            
+            .footer-logo-img { width: 80%; }
+            .footer-content { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" id="mainNavbar">
+        <div class="container">
+            <a href="#home" class="logo">
+                <img src="Images/logo-navbar.png" alt="Fornitura Forte Logo" class="nav-logo-img">
+            </a>
+
+            <div style="display: flex; align-items: center;">
+                <ul class="nav-links">
+                    <li><a href="#home" class="nav-link" data-i18n="nav_home">Beranda</a></li>
+                    <li><a href="#about" class="nav-link" data-i18n="nav_about">Tentang Kami</a></li>
+                    <li><a href="#products" class="nav-link" data-i18n="nav_catalog">Katalog</a></li>
+                    <li><a href="#gallery" class="nav-link" data-i18n="nav_gallery">Galeri</a></li> 
+                    <li><a href="#contact" class="nav-link" data-i18n="nav_contact">Kontak</a></li>
+                </ul>
+
+                <div class="nav-tools">
+                    <button id="langToggle" class="switch-btn" title="Switch Language">EN</button>
+                    <button id="themeToggle" class="switch-btn" title="Switch Theme">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header id="home" class="hero-carousel">
+        <div class="carousel-track">
+            <div class="carousel-slide" style="background-image: url('Images/Content/herobanner-1.png');">
+                <div class="hero-content">
+                    <h2 data-i18n="hero_title_1">Sentuhan Elegan<br>Material Modern</h2>
+                    <p data-i18n="hero_desc_1">Koleksi furniture dengan kekuatan steel & aluminium terbaik.</p>
+                    <a href="#products" class="btn-primary" data-i18n="btn_shop">Belanja Sekarang</a>
+                </div>
+            </div>
+            <div class="carousel-slide" style="background-image: url('Images/Content/herobanner-2.png');">
+                <div class="hero-content">
+                    <h2 data-i18n="hero_title_2">Kenyamanan Maksimal<br>di Setiap Sudut Ruang</h2>
+                    <p data-i18n="hero_desc_2">Buat ruanganmu lebih hidup dan futuristik.</p>
+                    <a href="#gallery" class="btn-primary" data-i18n="btn_collection">Lihat Koleksi</a>
+                </div>
+            </div>
+            <div class="carousel-slide" style="background-image: url('Images/Content/herobanner-3.png');">
+                <div class="hero-content">
+                    <h2 data-i18n="hero_title_3">Desain Stylish<br>& Tahan Lama</h2>
+                    <p data-i18n="hero_desc_3">Kualitas terbaik yang diwariskan turun temurun.</p>
+                    <a href="#about" class="btn-primary" data-i18n="nav_about">Tentang Kami</a>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-btn prev-btn" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+        <button class="carousel-btn next-btn" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+    </header>
+
+    <section id="about" class="section-padding bg-light">
+        <div class="container">
+            <div class="section-header">
+                <h3 data-i18n="about_title">Tentang Perusahaan</h3>
+                <p data-i18n="about_subtitle">Membangun struktur yang kokoh untuk masa depan Anda</p>
+            </div>
+            <div class="about-content">
+                <div class="about-text">
+                    <p data-i18n="about_desc"><strong>Fornitura Forte</strong> adalah perusahaan manufaktur furniture yang berdedikasi menghadirkan produk kantor, sekolah, dan umum yang <strong>stylish</strong>, kuat, dan modern menggunakan material baja dan aluminium pilihan.</p>
+                    <ul class="features-list">
+                        <li><i class="fas fa-layer-group"></i> <span data-i18n="feat_1">Design Modern Steel</span></li>
+                        <li><i class="fas fa-shield-alt"></i> <span data-i18n="feat_2">Material Anti Karat</span></li>
+                        <li><i class="fas fa-truck"></i> <span data-i18n="feat_3">Pengiriman Cepat & Aman</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="products" class="section-padding">
+        <div class="container">
+            <div class="section-header">
+                <h3 data-i18n="prod_title">Produk Kami</h3>
+                <p data-i18n="prod_subtitle">Koleksi Produk Andalan & Pilihan Kami</p>
+            </div>
+            
+            <div class="product-grid" id="productGrid">
+                <div class="product-card">
+                    <div class="product-img" style="background-image: url('Images/Product/meja-siswa-fs01.png');"></div>
+                    <div class="product-info">
+                        <h4>Meja Siswa FS01</h4>
+                        <p class="product-desc" data-i18n="desc_p1">Rangka besi hollow kokoh dengan laci luas, ideal untuk sekolah modern.</p>
+                        <a href="https://wa.me/6285934452752?text=Saya%20tertarik%20Meja%20Siswa%20FS01" class="btn-wa" target="_blank"><i class="fab fa-whatsapp"></i><span data-i18n="btn_contact">Hubungi Kami</span></a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img" style="background-image: url('Images/Product/KM397.png');"></div>
+                    <div class="product-info">
+                        <h4>Kursi Manager KM397</h4>
+                        <p class="product-desc" data-i18n="desc_p2">Kaki chrome steel dengan hidrolik presisi untuk kenyamanan kerja.</p>
+                        <a href="https://wa.me/6285934452752?text=Saya%20tertarik%20Kursi%20Manager%20KM397" class="btn-wa" target="_blank"><i class="fab fa-whatsapp"></i><span data-i18n="btn_contact">Hubungi Kami</span></a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img" style="background-image: url('Images/Product/NL306.png');"></div>
+                    <div class="product-info">
+                        <h4>Lemari Arsip NL306</h4>
+                        <p class="product-desc" data-i18n="desc_p3">Plat besi kokoh dengan finishing powder coating anti gores.</p>
+                        <a href="https://wa.me/6285934452752?text=Saya%20tertarik%20Lemari%20Arsip%20NL306" class="btn-wa" target="_blank"><i class="fab fa-whatsapp"></i><span data-i18n="btn_contact">Hubungi Kami</span></a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img" style="background-image: url('Images/Product/kursi-susun-w188.png');"></div>
+                    <div class="product-info">
+                        <h4>Kursi Susun W188</h4>
+                        <p class="product-desc" data-i18n="desc_p4">Pipa oval stainless steel, praktis dan hemat ruang penyimpanan.</p>
+                        <a href="https://wa.me/6285934452752?text=Saya%20tertarik%20Kursi%20Susun%20W188" class="btn-wa" target="_blank"><i class="fab fa-whatsapp"></i><span data-i18n="btn_contact">Hubungi Kami</span></a>
+                    </div>
+                </div>
+
+                <div class="product-card hidden-product">
+                    <div class="product-img" style="background-image: url('Images/Product/meja-siswa-c1.png');"></div>
+                    <div class="product-info">
+                        <h4>Meja Siswa C1</h4>
+                        <p class="product-desc" data-i18n="desc_p5">Kombinasi kayu dan rangka besi minimalis yang stabil.</p>
+                        <a href="https://wa.me/6285934452752?text=Saya%20tertarik%20Meja%20Siswa%20C1" class="btn-wa" target="_blank"><i class="fab fa-whatsapp"></i><span data-i18n="btn_contact">Hubungi Kami</span></a>
+                    </div>
+                </div>
+
+                <div class="product-card hidden-product">
+                    <div class="product-img" style="background-image: url('Images/Product/aj307.png');"></div>
+                    <div class="product-info">
+                        <h4>Lemari Arsip AJ307</h4>
+                        <p class="product-desc" data-i18n="desc_p6">Lemari loker standar pabrik dengan ventilasi udara dan sistem kunci ganda.</p>
+                        <a href="https://wa.me/6285934452752?text=Saya%20tertarik%20Lemari%20Arsip%20AJ307" class="btn-wa" target="_blank"><i class="fab fa-whatsapp"></i><span data-i18n="btn_contact">Hubungi Kami</span></a>
+                    </div>
+                </div>
+
+                <div class="product-card hidden-product">
+                    <div class="product-img" style="background-image: url('Images/Product/kursi-bakso-stainless.png');"></div>
+                    <div class="product-info">
+                        <h4>kursi Bakso Stainless</h4>
+                        <p class="product-desc" data-i18n="desc_p7">Pipa besi bulat tebal yang siap menampung berat berapapun.</p>
+                        <a href="https://wa.me/6285934452752?text=Saya%20tertarik%20Ranjang%20Besi%20Susun%20BS-02" class="btn-wa" target="_blank"><i class="fab fa-whatsapp"></i><span data-i18n="btn_contact">Hubungi Kami</span></a>
+                    </div>
+                </div>
+
+                <div class="product-card hidden-product">
+                    <div class="product-img" style="background-image: url('Images/Product/kursi-kafe-kotak.png');"></div>
+                    <div class="product-info">
+                        <h4>Kursi Kafe Kotak</h4>
+                        <p class="product-desc" data-i18n="desc_p8">Kursi kecil dan minimalis cocok untuk bersantai menunggu senja.</p>
+                        <a href="https://wa.me/6285934452752?text=Saya%20tertarik%20Kursi%20Tunggu%20Bandara%204S" class="btn-wa" target="_blank"><i class="fab fa-whatsapp"></i><span data-i18n="btn_contact">Hubungi Kami</span></a>
+                    </div>
+                </div>
+
+                <div class="product-card hidden-product">
+                    <div class="product-img" style="background-image: url('Images/Product/KMF403.png');"></div>
+                    <div class="product-info">
+                        <h4>Kursi Manager F403</h4>
+                        <p class="product-desc" data-i18n="desc_p9">Kursi kuat dan nyaman dengan dilengkap penyesuaian ketinggian.</p>
+                        <a href="https://wa.me/6285934452752?text=Saya%20tertarik%20Rak%20Gudang%20Siku%20Lubang" class="btn-wa" target="_blank"><i class="fab fa-whatsapp"></i><span data-i18n="btn_contact">Hubungi Kami</span></a>
+                    </div>
+                </div>
+
+                <div class="product-card hidden-product">
+                    <div class="product-img" style="background-image: url('Images/Product/meja-siswa-wodden.png');"></div>
+                    <div class="product-info">
+                        <h4>Meja Siswa</h4>
+                        <p class="product-desc" data-i18n="desc_p10">Rangka kuat dengan aksen kayu membuat suasana lebih rileks.</p>
+                        <a href="https://wa.me/6285934452752?text=Saya%20tertarik%20Meja%20Laboratorium%20Steel" class="btn-wa" target="_blank"><i class="fab fa-whatsapp"></i><span data-i18n="btn_contact">Hubungi Kami</span></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="see-more-container">
+                <button id="seeMoreBtn" class="btn-primary" data-i18n="btn_see_more">See More</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallery" class="section-padding bg-light">
+        <div class="container">
+            <div class="section-header">
+                <h3 data-i18n="gallery_title">Galeri Instalasi</h3>
+                <p data-i18n="gallery_subtitle">Inspirasi ruang dengan sentuhan industrial modern</p>
+            </div>
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <img src="Images/Content/testimoni-1.png" alt="Customer 1">
+                    <div class="gallery-overlay">
+                        <h5>Ruang Kelas</h5>
+                        <p data-i18n="gal_1">Set Ruang Meeting - Jakarta Selatan</p>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="Images/Content/testimoni-2.jpg" alt="Customer 2">
+                    <div class="gallery-overlay">
+                        <h5>Kantor Petrokimia</h5>
+                        <p data-i18n="gal_2">Kursi Kantor - Gresik</p>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="Images/Content/testimoni-3.jpg" alt="Customer 3">
+                    <div class="gallery-overlay">
+                        <h5>Auditorium</h5>
+                        <p data-i18n="gal_3">Interior Aluminium - Bandung</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact" class="footer">
+        <div class="container">
+            <div class="footer-logo-container">
+                <img src="Images/logo-footer.png" alt="Logo Footer" class="footer-logo-img">
+            </div>
+
+            <div class="footer-content">
+                <div class="footer-col">
+                    <h3>Fornitura Forte</h3>
+                    <p data-i18n="footer_desc">Menghadirkan kekokohan dan estetika modern di setiap sudut ruangan Anda.</p>
+                    <br><p>Pondok Mutiara No.7 Blok T<br>Sidoarjo, Jawa Timur, Indonesia</p>
+                </div>
+                <div class="footer-col">
+                    <h3 data-i18n="footer_contact">Hubungi Kami</h3>
+                    <p><i class="fas fa-envelope"></i> fornituraforte@gmail.com</p>
+                    <p><i class="fab fa-whatsapp"></i> +62 859-3445-2752</p>
+                </div>
+                <div class="footer-col">
+                    <h3 data-i18n="footer_follow">Ikuti Kami</h3>
+                    <div class="social-links">
+                        <a href="https://www.instagram.com/m.akrmma/"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom"><p>&copy; 2025 Fornitura Forte. All Rights Reserved.</p></div>
+    </footer>
+
+    <script>
+        /* --- 0. DATA TRANSLATION --- */
+        const translations = {
+            id: {
+                nav_home: "Beranda",
+                nav_about: "Tentang Kami",
+                nav_catalog: "Katalog",
+                nav_gallery: "Galeri",
+                nav_contact: "Kontak",
+                hero_title_1: "Sentuhan Elegan<br>Material Modern",
+                hero_desc_1: "Koleksi furniture dengan kekuatan steel & aluminium terbaik.",
+                hero_title_2: "Kenyamanan Maksimal<br>di Setiap Sudut Ruang",
+                hero_desc_2: "Buat ruanganmu lebih hidup dan futuristik.",
+                hero_title_3: "Desain Stylish<br>& Tahan Lama",
+                hero_desc_3: "Kualitas terbaik yang diwariskan turun temurun.",
+                btn_shop: "Belanja Sekarang",
+                btn_collection: "Lihat Koleksi",
+                about_title: "Tentang Perusahaan",
+                about_subtitle: "Membangun struktur yang kokoh untuk masa depan Anda",
+                about_desc: "<strong>Fornitura Forte</strong> adalah perusahaan manufaktur furniture yang berdedikasi menghadirkan produk kantor, sekolah, dan umum yang <strong>stylish</strong>, kuat, dan modern menggunakan material baja dan aluminium pilihan.",
+                feat_1: "Design Modern Steel",
+                feat_2: "Material Anti Karat",
+                feat_3: "Pengiriman Cepat & Aman",
+                prod_title: "Produk Kami",
+                prod_subtitle: "Koleksi Produk Andalan & Pilihan Kami",
+                desc_p1: "Rangka besi hollow kokoh dengan laci luas, ideal untuk sekolah modern.",
+                desc_p2: "Kaki chrome steel dengan hidrolik presisi untuk kenyamanan kerja.",
+                desc_p3: "Plat besi tebal 0.7mm dengan finishing powder coating anti gores.",
+                desc_p4: "Pipa oval stainless steel, praktis dan hemat ruang penyimpanan.",
+                desc_p5: "Kombinasi kayu dan rangka besi minimalis yang stabil.",
+                desc_p6: "Lemari loker standar pabrik dengan ventilasi udara dan sistem kunci ganda.",
+                desc_p7: "Pipa besi bulat tebal, solusi hemat ruang untuk asrama dan mess karyawan.",
+                desc_p8: "Material stainless steel silver perforated, anti karat dan mudah dibersihkan.",
+                desc_p9: "Rak serbaguna adjustable, mampu menahan beban hingga 80kg per ambalan.",
+                desc_p10: "Rangka heavy duty dengan top table resin tahan bahan kimia korosif.",
+                btn_contact: "Hubungi Kami",
+                btn_see_more: "Lihat Lainnya",
+                btn_see_less: "Lihat Sedikit",
+                gallery_title: "Galeri Instalasi",
+                gallery_subtitle: "Inspirasi ruang dengan sentuhan industrial modern",
+                gal_1: "Set Ruang Meeting - Jakarta Selatan",
+                gal_2: "Meja Kerja Minimalis - Surabaya",
+                gal_3: "Interior Aluminium - Bandung",
+                footer_desc: "Menghadirkan kekokohan dan estetika modern di setiap sudut ruangan Anda.",
+                footer_contact: "Hubungi Kami",
+                footer_follow: "Ikuti Kami"
+            },
+            en: {
+                nav_home: "Home",
+                nav_about: "About Us",
+                nav_catalog: "Catalog",
+                nav_gallery: "Gallery",
+                nav_contact: "Contact",
+                hero_title_1: "Elegant Touch<br>Modern Materials",
+                hero_desc_1: "Furniture collection with the best steel & aluminum strength.",
+                hero_title_2: "Maximum Comfort<br>in Every Corner",
+                hero_desc_2: "Make your space livelier and more futuristic.",
+                hero_title_3: "Stylish Design<br>& Durable",
+                hero_desc_3: "Top quality passed down through generations.",
+                btn_shop: "Shop Now",
+                btn_collection: "View Collection",
+                about_title: "About Our Company",
+                about_subtitle: "Building sturdy structures for your future",
+                about_desc: "<strong>Fornitura Forte</strong> is a furniture manufacturing company dedicated to providing <strong>stylish</strong>, strong, and modern office, school, and public products using selected steel and aluminum materials.",
+                feat_1: "Modern Steel Design",
+                feat_2: "Anti-Rust Material",
+                feat_3: "Fast & Safe Delivery",
+                prod_title: "Our Products",
+                prod_subtitle: "Our Featured & Selected Collections",
+                desc_p1: "Sturdy hollow iron frame with spacious drawer, ideal for modern schools.",
+                desc_p2: "Chrome steel legs with precision hydraulics for work comfort.",
+                desc_p3: "0.7mm thick steel plate with anti-scratch powder coating finishing.",
+                desc_p4: "Stainless steel oval pipe, practical and space-saving.",
+                desc_p5: "Combination of wood and minimalist stable iron frame.",
+                desc_p6: "Factory standard locker cabinet with air ventilation and double lock system.",
+                desc_p7: "Thick round iron pipe, space-saving solution for dormitories.",
+                desc_p8: "Perforated silver stainless steel material, rust-proof and easy to clean.",
+                desc_p9: "Adjustable multipurpose shelf, capable of holding up to 80kg per level.",
+                desc_p10: "Heavy duty frame with chemical corrosion resistant resin top table.",
+                btn_contact: "Contact Us",
+                btn_see_more: "See More",
+                btn_see_less: "See Less",
+                gallery_title: "Installation Gallery",
+                gallery_subtitle: "Space inspiration with a modern industrial touch",
+                gal_1: "Meeting Room Set - South Jakarta",
+                gal_2: "Minimalist Work Desk - Surabaya",
+                gal_3: "Aluminium Interior - Bandung",
+                footer_desc: "Bringing sturdiness and modern aesthetics to every corner of your room.",
+                footer_contact: "Contact Us",
+                footer_follow: "Follow Us"
+            }
+        };
+
+        /* --- 1. LANGUAGE & THEME LOGIC --- */
+        const langToggleBtn = document.getElementById('langToggle');
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const themeIcon = themeToggleBtn.querySelector('i');
+        
+        let currentLang = localStorage.getItem('lang') || 'id';
+        let currentTheme = localStorage.getItem('theme') || 'light';
+
+        // Initialize
+        updateLanguage(currentLang);
+        updateTheme(currentTheme);
+
+        // Language Switch Event
+        langToggleBtn.addEventListener('click', () => {
+            currentLang = currentLang === 'id' ? 'en' : 'id';
+            localStorage.setItem('lang', currentLang);
+            updateLanguage(currentLang);
+        });
+
+        function updateLanguage(lang) {
+            // Update button text
+            langToggleBtn.innerText = lang === 'id' ? 'EN' : 'ID'; 
+            
+            // Update Text Elements
+            const elements = document.querySelectorAll('[data-i18n]');
+            elements.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+
+            // Update See More Button Logic Text based on state
+            const seeMoreBtn = document.getElementById('seeMoreBtn');
+            const isExpanded = seeMoreBtn.classList.contains('expanded');
+            
+            if(isExpanded){
+               seeMoreBtn.innerText = translations[lang]['btn_see_less'];
+            } else {
+               seeMoreBtn.innerText = translations[lang]['btn_see_more'];
+            }
+        }
+
+        // Theme Switch Event
+        themeToggleBtn.addEventListener('click', () => {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            localStorage.setItem('theme', currentTheme);
+            updateTheme(currentTheme);
+        });
+
+        function updateTheme(theme) {
+            if (theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+        }
+
+        /* --- 2. SEE MORE FUNCTIONALITY --- */
+        const seeMoreBtn = document.getElementById('seeMoreBtn');
+        
+        seeMoreBtn.addEventListener('click', () => {
+            const hiddenProducts = document.querySelectorAll('.hidden-product');
+            const isExpanded = seeMoreBtn.classList.contains('expanded');
+            
+            if (!isExpanded) {
+                // Show products
+                hiddenProducts.forEach(prod => {
+                    prod.style.display = 'flex'; // Use flex because of CSS card style
+                });
+                seeMoreBtn.classList.add('expanded');
+                seeMoreBtn.innerText = translations[currentLang]['btn_see_less'];
+            } else {
+                // Hide products
+                hiddenProducts.forEach(prod => {
+                    prod.style.display = 'none';
+                });
+                seeMoreBtn.classList.remove('expanded');
+                seeMoreBtn.innerText = translations[currentLang]['btn_see_more'];
+                
+                // Optional: Scroll back to products section top
+                document.getElementById('products').scrollIntoView({behavior: 'smooth'});
+            }
+        });
+
+        /* --- 3. NAVBAR SCROLL EFFECT --- */
+        const navbar = document.getElementById('mainNavbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        /* --- 4. CAROUSEL LOGIC --- */
+        const track = document.querySelector('.carousel-track');
+        const slides = Array.from(track.children);
+        const nextBtn = document.querySelector('.next-btn');
+        const prevBtn = document.querySelector('.prev-btn');
+        let currentSlideIndex = 0;
+
+        function updateCarousel(index) {
+            const width = slides[0].getBoundingClientRect().width;
+            track.style.transform = 'translateX(-' + (width * index) + 'px)';
+            
+            // Animate content
+            slides.forEach(slide => slide.querySelector('.hero-content').classList.remove('active'));
+            setTimeout(() => {
+                slides[index].querySelector('.hero-content').classList.add('active');
+            }, 400); 
+        }
+
+        // Initial Animate
+        setTimeout(() => slides[0].querySelector('.hero-content').classList.add('active'), 100);
+
+        nextBtn.addEventListener('click', () => {
+            currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+            updateCarousel(currentSlideIndex);
+        });
+
+        prevBtn.addEventListener('click', () => {
+            currentSlideIndex = (currentSlideIndex - 1 + slides.length) % slides.length;
+            updateCarousel(currentSlideIndex);
+        });
+
+        // Auto slide every 5 seconds
+        setInterval(() => {
+            currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+            updateCarousel(currentSlideIndex);
+        }, 5000);
+
+        // Handle resize
+        window.addEventListener('resize', () => updateCarousel(currentSlideIndex));
+    </script>
+</body>
+</html>
